@@ -4,6 +4,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../models/recipe.dart';
+import '../providers/auth_provider.dart';
 import '../providers/favorites_provider.dart';
 import '../providers/recipe_provider.dart';
 import '../theme/app_theme.dart';
@@ -41,6 +42,10 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final recipeProvider = context.watch<RecipeProvider>();
     final favoritesProvider = context.watch<FavoritesProvider>();
+    final authProvider = context.watch<AuthProvider>();
+    final user = authProvider.currentUser;
+
+    final greetingName = user?.displayName?.split(' ').first ?? 'Foodie';
 
     return Scaffold(
       backgroundColor: AppTheme.background,
@@ -64,7 +69,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         children: [
                           Row(
                             children: [
-                              const Text('Hello, Foodie! ', style: TextStyle(fontSize: 15, color: AppTheme.textSecondary, fontWeight: FontWeight.w500)),
+                              Text('Hello, $greetingName! ', style: const TextStyle(fontSize: 15, color: AppTheme.textSecondary, fontWeight: FontWeight.w500)),
                               const Text('🍔', style: TextStyle(fontSize: 18)),
                             ],
                           ),
@@ -80,39 +85,72 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ],
                       ),
-                      // Favorites Shortcut Button with Badge
-                      InkWell(
-                        onTap: () => context.push('/favorites'),
-                        borderRadius: BorderRadius.circular(16),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
+                      // Header Actions (Favorites + Profile)
+                      Row(
+                        children: [
+                          // Favorites Shortcut Button with Badge
+                          InkWell(
+                            onTap: () => context.push('/favorites'),
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: AppTheme.border),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.03),
-                                blurRadius: 10,
-                                offset: const Offset(0, 3),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: AppTheme.border),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.03),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 3),
+                                  ),
+                                ],
                               ),
-                            ],
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.favorite, color: AppTheme.primary, size: 20),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    '${favoritesProvider.favoritesCount}',
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppTheme.textPrimary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.favorite, color: AppTheme.primary, size: 20),
-                              const SizedBox(width: 6),
-                              Text(
-                                '${favoritesProvider.favoritesCount}',
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppTheme.textPrimary,
+                          const SizedBox(width: 8),
+                          // User Profile / Login Button
+                          InkWell(
+                            onTap: () => context.push('/profile'),
+                            borderRadius: BorderRadius.circular(16),
+                            child: Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: authProvider.isAuthenticated ? AppTheme.primary.withValues(alpha: 0.1) : Colors.white,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: authProvider.isAuthenticated ? AppTheme.primary.withValues(alpha: 0.4) : AppTheme.border,
                                 ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.03),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 3),
+                                  ),
+                                ],
                               ),
-                            ],
+                              child: Icon(
+                                authProvider.isAuthenticated ? Icons.person : Icons.person_outline,
+                                color: authProvider.isAuthenticated ? AppTheme.primary : AppTheme.textSecondary,
+                                size: 20,
+                              ),
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                     ],
                   ),

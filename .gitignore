@@ -46,11 +46,30 @@ windows/CMakeLists.txt.user
 app.*.symbols
 app.*.map.json
 
+# Security: Keystores, Certificates & Secrets
+*.keystore
+*.jks
+key.properties
+*.p8
+*.p12
+*.mobileprovision
+
+# Security: Firebase Credentials & Config files (keep confidential)
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+macos/Runner/GoogleService-Info.plist
+firebase_options.dart
+
 # Android Studio / Gradle artifacts
+**/build/
+android/build/
+android/app/build/
+.gradle/
+**/.gradle/
+android/.kotlin/
 /android/app/debug
 /android/app/profile
 /android/app/release
-/android/.gradle/
 /android/captures/
 /android/local.properties
 
@@ -60,3 +79,4 @@ app.*.map.json
 **/ios/.symlinks/
 **/ios/Pods/
 **/ios/Podfile.lock
+
